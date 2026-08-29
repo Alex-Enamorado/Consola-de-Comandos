@@ -1,3 +1,6 @@
 out/
 ConsolaSimulada/
 *.class
+/nbproject/private/
+/build/
+/dist/
