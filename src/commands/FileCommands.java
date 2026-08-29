@@ -348,7 +348,7 @@ public class FileCommands {
                 while ((linea = reader.readLine()) != null) {
                     numero++;
                     if (linea.toLowerCase().contains(buscado)) {
-                        ctx.io().println("Linea " + numero + ": " + linea);
+                        ctx.io().println("L\u00ednea " + numero + ": " + linea);
                         coincidencias++;
                     }
                 }
