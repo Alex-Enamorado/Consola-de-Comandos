@@ -1,5 +1,5 @@
 package gui;
-
+//Alex Enamorado
 import core.CommandRegistry;
 import core.ConsoleContext;
 import core.ConsoleIO;
@@ -15,6 +15,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 
 /**
@@ -81,6 +82,7 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
         panel.add(inputLine, BorderLayout.SOUTH);
         setContentPane(panel);
         setSize(700, 450);
+        setMinimumSize(new Dimension(700, 450));
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         input.addActionListener(e -> submit(input.getText()));
