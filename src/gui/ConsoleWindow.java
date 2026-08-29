@@ -8,6 +8,7 @@ import core.LineCapture;
 import core.Workspace;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
@@ -39,6 +40,8 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
         dispatcher = new Dispatcher(CommandRegistry.createDefault(), ctx);
 
         output.setEditable(false);
+        output.setLineWrap(true);
+        output.setWrapStyleWord(true);
 
         Color background = Color.BLACK;
         Color foreground = Color.WHITE;
@@ -54,9 +57,13 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
         input.setCaretColor(foreground);
         input.setFont(mono);
 
+        JScrollPane scroll = new JScrollPane(output);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(background);
+
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(background);
-        panel.add(output, BorderLayout.CENTER);
+        panel.add(scroll, BorderLayout.CENTER);
         panel.add(input, BorderLayout.SOUTH);
         setContentPane(panel);
         setSize(700, 450);
@@ -87,6 +94,7 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
     @Override
     public void println(String text) {
         output.append(text + "\n");
+        output.setCaretPosition(output.getDocument().getLength());
     }
 
     @Override
