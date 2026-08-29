@@ -18,18 +18,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 
-/**
- * Responsable: Alex.
- *
- * Esqueleto minimo que ya compila y ejecuta comandos. Falta todo lo del enunciado:
-// *  - fondo oscuro, texto claro, fuente monoespaciada
-// *  - area de salida no editable con scroll automatico hacia abajo
-// *  - etiqueta de prompt con la ruta actual al lado del campo de entrada
-// *  - al presionar Enter, mostrar "prompt + comando" en la salida antes del resultado
-// *  - limpiar el campo y devolverle el foco despues de cada comando
- *  - tamano minimo 700x450
- *  - implementar beginCapture para el modo multilinea de Wr y Ap
- */
+
 public class ConsoleWindow extends JFrame implements ConsoleIO {
 
     private final JTextArea output = new JTextArea();
@@ -87,7 +76,7 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
 
         input.addActionListener(e -> submit(input.getText()));
 
-        // TODO(Alex): reemplazar por el banner y el prompt definitivos
+
         println("Consola de Comandos - Equipo 4");
         println("Escribe Help para ver los comandos disponibles.");
         setPrompt(dispatcher.context().prompt());
