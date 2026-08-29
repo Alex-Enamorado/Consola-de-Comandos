@@ -1,42 +1,149 @@
 package commands;
 
-import core.Command;
-import core.CommandRegistry;
 import core.ConsoleContext;
+import java.io.File;
+import java.io.IOException;
 
-/**
- * Responsable: Douglas.
- * Comandos: Mkdir, Mfile, Rm, Cd, .., Dir, Ren, Tree.
- * Solo se permite File / FileWriter / FileReader.
- * Antes de tocar el disco valida con ctx.workspace().isInside(destino).
- */
 public class NavCommands {
 
-    public static void register(CommandRegistry registry) {
-        registry.register(new Pendiente("Mkdir", "Crea una nueva carpeta."));
-        registry.register(new Pendiente("Mfile", "Crea un nuevo archivo."));
-        registry.register(new Pendiente("Rm", "Elimina un archivo o carpeta y su contenido."));
-        registry.register(new Pendiente("Cd", "Cambia a la carpeta indicada."));
-        registry.register(new Pendiente("..", "Regresa a la carpeta anterior."));
-        registry.register(new Pendiente("Dir", "Lista archivos y carpetas de la carpeta actual."));
-        registry.register(new Pendiente("Ren", "Renombra un archivo o carpeta."));
-        registry.register(new Pendiente("Tree", "Muestra la estructura en forma de arbol."));
+    private ConsoleContext ctx;
+
+    public NavCommands(ConsoleContext ctx) {
+        this.ctx = ctx;
     }
 
-    static class Pendiente implements Command {
-        private final String name;
-        private final String description;
+    public void mkdir(String nombreCarpeta) {
+        File nuevaCarpeta = new File(ctx.current(), nombreCarpeta);
+        
+        if (nuevaCarpeta.exists() == true) {
+            System.out.println("Ya existe un subdirectorio o archivo con el nombre " + nombreCarpeta + ".");
+        } else {
+            nuevaCarpeta.mkdir();
+        }
+    }
 
-        Pendiente(String name, String description) {
-            this.name = name;
-            this.description = description;
+    public void mfile(String nombreArchivo) {
+        File nuevoArchivo = new File(ctx.current(), nombreArchivo);
+        
+        if (nuevoArchivo.exists() == true) {
+            System.out.println("Error: Ya existe un archivo con ese nombre.");
+        } else {
+            try {
+                nuevoArchivo.createNewFile();
+            } catch (IOException e) {
+                System.out.println("Error al crear el archivo.");
+            }
+        }
+    }
+
+    public void rm(String nombreDestino) {
+        File destino = new File(ctx.current(), nombreDestino);
+        
+        if (ctx.workspace().isInside(destino) == false) {
+            System.out.println("Acceso denegado: Intento de operar fuera de la carpeta simulada.");
+            return;
+        }
+        
+        if (destino.exists() == true) {
+            borrarRecursivo(destino);
+        } else {
+            System.out.println("El sistema no puede encontrar el archivo especificado.");
+        }
+    }
+
+    private void borrarRecursivo(File archivoActual) {
+        if (archivoActual.isDirectory() == true) {
+            File[] arreglitoHijos = archivoActual.listFiles();
+            
+            if (arreglitoHijos != null) {
+                for (int i = 0; i < arreglitoHijos.length; i++) {
+                    borrarRecursivo(arreglitoHijos[i]); 
+                }
+            }
+        }
+        archivoActual.delete();
+    }
+
+    public void cd(String destinoCarpeta) {
+        File destino = null;
+        
+        if (destinoCarpeta.equals("..")) {
+            destino = ctx.current().getParentFile();
+        } else {
+            destino = new File(ctx.current(), destinoCarpeta);
         }
 
-        public String name() { return name; }
-        public String description() { return description; }
+        if (destino != null) {
+            if (ctx.workspace().isInside(destino) == true) {
+                if (destino.isDirectory() == true) {
+                    ctx.setCurrent(destino);
+                } else {
+                    System.out.println("El nombre del directorio no es valido.");
+                }
+            } else {
+                System.out.println("Acceso denegado o ruta fuera del limite de la simulacion.");
+            }
+        }
+    }
 
-        public void execute(String[] args, ConsoleContext ctx) {
-            ctx.io().println(name + ": pendiente de implementar.");
+    public void dir() {
+        File[] listaArchivos = ctx.current().listFiles();
+        System.out.println(" Directorio de " + ctx.current().getAbsolutePath());
+        System.out.println();
+        
+        if (listaArchivos != null) {
+            for (int i = 0; i < listaArchivos.length; i++) {
+                File archivoTemp = listaArchivos[i];
+                
+                if (archivoTemp.isDirectory() == true) {
+                    System.out.println("               <DIR>          " + archivoTemp.getName());
+                } else {
+                    System.out.println("                              " + archivoTemp.getName());
+                }
+            }
+        }
+    }
+
+    public void ren(String nombreViejo, String nombreNuevo) {
+        File viejo = new File(ctx.current(), nombreViejo);
+        File nuevo = new File(ctx.current(), nombreNuevo);
+
+        if (ctx.workspace().isInside(viejo) == false) {
+            System.out.println("Acceso denegado: Intento de operar fuera de la carpeta simulada.");
+            return;
+        }
+
+        if (viejo.exists() == false) {
+            System.out.println("El sistema no puede encontrar el archivo especificado.");
+            return; 
+        }
+
+        if (nuevo.exists() == true) {
+            System.out.println("Un archivo con el mismo nombre ya existe.");
+            return;
+        }
+
+        viejo.renameTo(nuevo);
+    }
+
+    public void tree() {
+        System.out.println("Listado de rutas de carpetas");
+        System.out.println(ctx.current().getAbsolutePath());
+        imprimirArbol(ctx.current(), "");
+    }
+
+    private void imprimirArbol(File carpeta, String espaciado) {
+        File[] arregloArchivos = carpeta.listFiles();
+        
+        if (arregloArchivos != null) {
+            for (int i = 0; i < arregloArchivos.length; i++) {
+                File temp = arregloArchivos[i];
+                System.out.println(espaciado + "+---" + temp.getName());
+                
+                if (temp.isDirectory() == true) {
+                    imprimirArbol(temp, espaciado + "|   ");
+                }
+            }
         }
     }
 }
