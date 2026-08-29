@@ -7,6 +7,7 @@ import core.Dispatcher;
 import core.LineCapture;
 import core.Workspace;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -19,9 +20,9 @@ import java.awt.Font;
  * Responsable: Alex.
  *
  * Esqueleto minimo que ya compila y ejecuta comandos. Falta todo lo del enunciado:
- *  - fondo oscuro, texto claro, fuente monoespaciada
- *  - area de salida no editable con scroll automatico hacia abajo
- *  - etiqueta de prompt con la ruta actual al lado del campo de entrada
+// *  - fondo oscuro, texto claro, fuente monoespaciada
+// *  - area de salida no editable con scroll automatico hacia abajo
+// *  - etiqueta de prompt con la ruta actual al lado del campo de entrada
  *  - al presionar Enter, mostrar "prompt + comando" en la salida antes del resultado
  *  - limpiar el campo y devolverle el foco despues de cada comando
  *  - tamano minimo 700x450
@@ -31,6 +32,7 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
 
     private final JTextArea output = new JTextArea();
     private final JTextField input = new JTextField();
+    private final JLabel promptLabel = new JLabel();
     private final Dispatcher dispatcher;
     private LineCapture capture;
 
@@ -56,15 +58,26 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
         input.setForeground(foreground);
         input.setCaretColor(foreground);
         input.setFont(mono);
+        input.setBorder(null);
+
+        promptLabel.setBackground(background);
+        promptLabel.setForeground(foreground);
+        promptLabel.setFont(mono);
+        promptLabel.setOpaque(true);
 
         JScrollPane scroll = new JScrollPane(output);
         scroll.setBorder(null);
         scroll.getViewport().setBackground(background);
 
+        JPanel inputLine = new JPanel(new BorderLayout());
+        inputLine.setBackground(background);
+        inputLine.add(promptLabel, BorderLayout.WEST);
+        inputLine.add(input, BorderLayout.CENTER);
+
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(background);
         panel.add(scroll, BorderLayout.CENTER);
-        panel.add(input, BorderLayout.SOUTH);
+        panel.add(inputLine, BorderLayout.SOUTH);
         setContentPane(panel);
         setSize(700, 450);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -104,7 +117,7 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
 
     @Override
     public void setPrompt(String prompt) {
-        // TODO: mostrar el prompt junto al campo de entrada
+        promptLabel.setText(" " + prompt + " ");
     }
 
     @Override
