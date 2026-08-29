@@ -11,6 +11,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 
 /**
  * Responsable: Alex.
@@ -37,7 +39,23 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
         dispatcher = new Dispatcher(CommandRegistry.createDefault(), ctx);
 
         output.setEditable(false);
+
+        Color background = Color.BLACK;
+        Color foreground = Color.WHITE;
+        Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 14);
+
+        output.setBackground(background);
+        output.setForeground(foreground);
+        output.setFont(mono);
+
+
+        input.setBackground(background);
+        input.setForeground(foreground);
+        input.setCaretColor(foreground);
+        input.setFont(mono);
+
         JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(background);
         panel.add(output, BorderLayout.CENTER);
         panel.add(input, BorderLayout.SOUTH);
         setContentPane(panel);
