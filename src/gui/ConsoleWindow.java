@@ -12,6 +12,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -23,8 +24,8 @@ import java.awt.Font;
 // *  - fondo oscuro, texto claro, fuente monoespaciada
 // *  - area de salida no editable con scroll automatico hacia abajo
 // *  - etiqueta de prompt con la ruta actual al lado del campo de entrada
- *  - al presionar Enter, mostrar "prompt + comando" en la salida antes del resultado
- *  - limpiar el campo y devolverle el foco despues de cada comando
+// *  - al presionar Enter, mostrar "prompt + comando" en la salida antes del resultado
+// *  - limpiar el campo y devolverle el foco despues de cada comando
  *  - tamano minimo 700x450
  *  - implementar beginCapture para el modo multilinea de Wr y Ap
  */
@@ -88,6 +89,8 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
         println("Consola de Comandos - Equipo 4");
         println("Escribe Help para ver los comandos disponibles.");
         setPrompt(dispatcher.context().prompt());
+
+        SwingUtilities.invokeLater(input::requestFocusInWindow);
     }
 
     private void submit(String line) {
@@ -97,11 +100,13 @@ public class ConsoleWindow extends JFrame implements ConsoleIO {
             if (!capture.onLine(line)) {
                 capture = null;
             }
+            input.requestFocusInWindow();
             return;
         }
         println(dispatcher.context().prompt() + line);
         dispatcher.run(line);
         setPrompt(dispatcher.context().prompt());
+        input.requestFocusInWindow();
     }
 
     @Override
